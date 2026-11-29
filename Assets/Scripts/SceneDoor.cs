@@ -45,7 +45,7 @@ public class SceneDoor : MonoBehaviour
             return;
         }
 
-        if (!other.TryGetComponent(out PlayerMove _))
+        if (!other.TryGetComponent(out PlayerMove _) && !other.TryGetComponent(out TopdownPlayerController _))
         {
             return;
         }
