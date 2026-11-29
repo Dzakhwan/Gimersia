@@ -178,8 +178,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 81fb04a66e69ae6459ac2662e77fafac, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -786,8 +786,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 81fb04a66e69ae6459ac2662e77fafac, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1533,7 +1533,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Play
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1672,8 +1672,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 81fb04a66e69ae6459ac2662e77fafac, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1793,8 +1793,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: -1411337917833718571, guid: 649706a91b0ac5f4cafdf0f524a2844b, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -2479,7 +2479,11 @@ MonoBehaviour:
   creditsPanel: {fileID: 273696998}
   settingsBackButton: {fileID: 728092831}
   creditsBackButton: {fileID: 1428662438}
-  gameplaySceneName: MainScene
+  gameplaySceneName: Level0_Restaurant
+  bubbleCount: 28
+  bubbleColor: {r: 0.65, g: 0.9, b: 1, a: 0.5}
+  bubbleArea: {x: 20, y: 11}
+  bubbleMaterial: {fileID: 2100000, guid: fd991c597cf3b51459db9208e4a4b200, type: 2}
 --- !u!114 &1377996666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3419,7 +3423,7 @@ RectTransform:
   m_GameObject: {fileID: 1974616949}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.8016044, y: 1.8016044, z: 1.8016044}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1040667161}
