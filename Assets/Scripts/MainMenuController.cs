@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Collections;
 using System.Collections.Generic;
 
 public class MainMenuController : MonoBehaviour
@@ -25,6 +26,14 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private int bubbleCount = 28;
     [SerializeField] private Color bubbleColor = new Color(0.65f, 0.9f, 1f, 0.5f);
     [SerializeField] private Vector2 bubbleArea = new Vector2(20f, 11f);
+    [SerializeField] private Sprite storyImage;
+    [SerializeField] private float storyZoomDuration = 1.2f;
+    [SerializeField] private float storyHoldDuration = 0.4f;
+    [SerializeField] private float storyZoomScale = 2.2f;
+    [SerializeField] private float storyPanDistance = 900f;
+    [SerializeField] private Vector2 topLeftStoryFocus = new Vector2(0.25f, 0.75f);
+    [SerializeField] private Vector2 bottomLeftStoryFocus = new Vector2(0.25f, 0.25f);
+    [SerializeField] private Vector2 rightStoryFocus = new Vector2(0.75f, 0.5f);
 
     private readonly List<MainMenuButtonFeedback> buttonFeedback = new List<MainMenuButtonFeedback>();
     private ParticleSystem bubbles;
@@ -106,7 +115,52 @@ public class MainMenuController : MonoBehaviour
 
     public void PlayGame()
     {
+        StartCoroutine(PlayIntroduction());
+    }
+
+    private IEnumerator PlayIntroduction()
+    {
+        SetPanelActive(false, false, false);
+        GameObject overlay = new GameObject("Story Introduction");
+        overlay.transform.SetParent(transform, false);
+        Image image = overlay.AddComponent<Image>();
+        image.sprite = storyImage;
+        image.preserveAspect = true;
+        image.color = Color.white;
+        RectTransform rect = image.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        CanvasGroup group = overlay.AddComponent<CanvasGroup>();
+        group.alpha = 1f;
+
+        yield return ZoomStory(rect, topLeftStoryFocus, Vector3.one, Vector2.zero);
+        yield return new WaitForSecondsRealtime(storyHoldDuration);
+        yield return ZoomStory(rect, bottomLeftStoryFocus, rect.localScale, rect.anchoredPosition);
+        yield return new WaitForSecondsRealtime(storyHoldDuration);
+        yield return ZoomStory(rect, rightStoryFocus, rect.localScale, rect.anchoredPosition);
+        yield return new WaitForSecondsRealtime(storyHoldDuration);
         SceneManager.LoadScene(gameplaySceneName);
+    }
+
+    private IEnumerator ZoomStory(RectTransform rect, Vector2 focusPoint, Vector3 startScale, Vector2 startPosition)
+    {
+        Vector3 endScale = new Vector3(storyZoomScale, storyZoomScale, 1f);
+        Vector2 endPosition = (Vector2.one * 0.5f - focusPoint) * storyPanDistance;
+        float elapsed = 0f;
+
+        while (elapsed < storyZoomDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / storyZoomDuration);
+            rect.localScale = Vector3.Lerp(startScale, endScale, t);
+            rect.anchoredPosition = Vector2.Lerp(startPosition, endPosition, t);
+            yield return null;
+        }
+
+        rect.localScale = startScale;
+        rect.anchoredPosition = startPosition;
     }
 
     public void OpenSettings()
