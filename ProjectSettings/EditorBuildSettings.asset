@@ -32,5 +32,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level3_Pantai.unity
     guid: 25b96c6330413934eadbe81266881149
+  - enabled: 1
+    path: Assets/Scenes/Level4_Laut.unity
+    guid: f5514a4da2ccef74e81a48ad62a36bb9
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

@@ -40,6 +40,7 @@ public class PlayerMove : MonoBehaviour
     private readonly List<WaterZone> activeWaterZones = new List<WaterZone>();
     private InputSystem playerInput;
     private Rigidbody2D rb;
+    private Collider2D playerCollider;
     private Vector2 moveInput;
     private bool jumpQueued;
     private float waterJumpGraceTimer;
@@ -47,6 +48,7 @@ public class PlayerMove : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        playerCollider = GetComponent<Collider2D>();
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         FacingDirection = initialFacingDirection >= 0 ? 1 : -1;
@@ -135,6 +137,21 @@ public class PlayerMove : MonoBehaviour
             rb.position = position;
         }
         Physics2D.SyncTransforms();
+        RefreshActiveWaterZones();
+    }
+
+    public void RefreshActiveWaterZones()
+    {
+        Vector2 center = rb != null ? rb.position : (Vector2)transform.position;
+        Vector2 boxSize = playerCollider != null ? (Vector2)playerCollider.bounds.size : new Vector2(0.5f, 0.35f);
+        Collider2D[] hits = Physics2D.OverlapBoxAll(center, boxSize, 0f);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i] != null && hits[i].TryGetComponent(out WaterZone wz))
+            {
+                EnterWaterZone(wz);
+            }
+        }
     }
 
     private void OnMovePerformed(InputAction.CallbackContext context)
