@@ -43,15 +43,21 @@ public class SeagullAI : MonoBehaviour
     [SerializeField] private SpriteRenderer shadowRenderer;
     [SerializeField] private Color scaredTint = new Color(1f, 0.72f, 0.72f, 1f);
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip gullCallClip;
+    [SerializeField] private float callVolume = 0.72f;
+
     public SeagullState CurrentState { get; private set; } = SeagullState.Patrol;
     public bool IsAttacking => CurrentState == SeagullState.Telegraph || CurrentState == SeagullState.Dive;
 
     private SpriteRenderer spriteRenderer;
+    private AudioSource audioSource;
     private PlayerMove targetPlayer;
     private PlayerHealth targetHealth;
     private float patrolDirection = -1f;
     private float stateTimer;
     private float cooldownTimer = 0.8f;
+    private float nextCallAllowedTime;
     private float animTimer;
     private float phaseOffset;
     private Vector3 diveTarget;
@@ -61,6 +67,14 @@ public class SeagullAI : MonoBehaviour
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
+
         phaseOffset = Mathf.Abs(transform.position.x) * 0.45f;
         CachePlayerReferences();
 
@@ -124,6 +138,7 @@ public class SeagullAI : MonoBehaviour
         cooldownTimer = scaredCooldown;
         dealtDamageThisDive = false;
         SetAttackIndicators(false);
+        PlayGullCall(1.12f, 0.65f);
 
         float awayDir = transform.position.x >= crabPosition.x ? 1f : -1f;
         if (Mathf.Approximately(transform.position.x, crabPosition.x))
@@ -202,6 +217,19 @@ public class SeagullAI : MonoBehaviour
         dealtDamageThisDive = false;
         diveTarget = ResolveDiveTarget();
         SetAttackIndicators(true);
+        PlayGullCall(Random.Range(0.94f, 1.06f), callVolume);
+    }
+
+    private void PlayGullCall(float pitch, float volume)
+    {
+        if (gullCallClip == null || audioSource == null || Time.time < nextCallAllowedTime)
+        {
+            return;
+        }
+
+        nextCallAllowedTime = Time.time + 1.1f;
+        audioSource.pitch = pitch;
+        audioSource.PlayOneShot(gullCallClip, volume);
     }
 
     private void UpdateTelegraph()
