@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 public class MainMenuController : MonoBehaviour
 {
@@ -16,7 +17,17 @@ public class MainMenuController : MonoBehaviour
     [SerializeField] private Button settingsBackButton;
     [SerializeField] private Button creditsBackButton;
 
-    [SerializeField] private string gameplaySceneName = "MainScene";
+    [SerializeField] private string gameplaySceneName = "Level0_Restaurant";
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip buttonClickSfx;
+    [SerializeField] private AudioClip buttonHoverSfx;
+    [SerializeField] private AudioClip backgroundMusic;
+    [SerializeField] private int bubbleCount = 28;
+    [SerializeField] private Color bubbleColor = new Color(0.65f, 0.9f, 1f, 0.5f);
+    [SerializeField] private Vector2 bubbleArea = new Vector2(20f, 11f);
+
+    private readonly List<MainMenuButtonFeedback> buttonFeedback = new List<MainMenuButtonFeedback>();
+    private ParticleSystem bubbles;
 
     private void OnEnable()
     {
@@ -27,6 +38,12 @@ public class MainMenuController : MonoBehaviour
 
         if (settingsBackButton != null) settingsBackButton.onClick.AddListener(ShowMenu);
         if (creditsBackButton != null) creditsBackButton.onClick.AddListener(ShowMenu);
+        RegisterButtonFeedback(playButton);
+        RegisterButtonFeedback(settingsButton);
+        RegisterButtonFeedback(creditsButton);
+        RegisterButtonFeedback(exitButton);
+        RegisterButtonFeedback(settingsBackButton);
+        RegisterButtonFeedback(creditsBackButton);
     }
 
     private void OnDisable()
@@ -38,11 +55,53 @@ public class MainMenuController : MonoBehaviour
 
         if (settingsBackButton != null) settingsBackButton.onClick.RemoveListener(ShowMenu);
         if (creditsBackButton != null) creditsBackButton.onClick.RemoveListener(ShowMenu);
+        buttonFeedback.Clear();
     }
 
     private void Start()
     {
+        CreateBubbleEffect();
         ShowMenu();
+        if (audioSource != null && backgroundMusic != null)
+        {
+            audioSource.clip = backgroundMusic;
+            audioSource.loop = true;
+            audioSource.Play();
+        }
+    }
+
+    private void CreateBubbleEffect()
+    {
+        GameObject bubbleObject = new GameObject("Menu Bubbles");
+        bubbleObject.transform.SetParent(transform, false);
+        bubbles = bubbleObject.AddComponent<ParticleSystem>();
+        var main = bubbles.main;
+        main.loop = true;
+        main.playOnAwake = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(5f, 10f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.45f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.04f, 0.16f);
+        main.startColor = bubbleColor;
+        main.maxParticles = bubbleCount;
+        main.simulationSpace = ParticleSystemSimulationSpace.Local;
+        main.scalingMode = ParticleSystemScalingMode.Shape;
+
+        var emission = bubbles.emission;
+        emission.rateOverTime = bubbleCount * 0.6f;
+
+        var shape = bubbles.shape;
+        shape.shapeType = ParticleSystemShapeType.Box;
+        shape.scale = new Vector3(bubbleArea.x, bubbleArea.y, 0.1f);
+
+        var velocity = bubbles.velocityOverLifetime;
+        velocity.enabled = true;
+        velocity.space = ParticleSystemSimulationSpace.Local;
+        velocity.y = new ParticleSystem.MinMaxCurve(0.35f);
+        velocity.x = new ParticleSystem.MinMaxCurve(0f);
+
+        var renderer = bubbles.GetComponent<ParticleSystemRenderer>();
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        renderer.sortingOrder = -1;
     }
 
     public void PlayGame()
@@ -72,6 +131,39 @@ public class MainMenuController : MonoBehaviour
 #else
         Application.Quit();
 #endif
+    }
+
+    public void PlayClickSound()
+    {
+        if (audioSource != null && buttonClickSfx != null)
+        {
+            audioSource.PlayOneShot(buttonClickSfx);
+        }
+    }
+
+    public void PlayButtonSound()
+    {
+        if (audioSource != null && buttonHoverSfx != null)
+        {
+            audioSource.PlayOneShot(buttonHoverSfx);
+        }
+    }
+
+    private void RegisterButtonFeedback(Button button)
+    {
+        if (button == null)
+        {
+            return;
+        }
+
+        MainMenuButtonFeedback feedback = button.GetComponent<MainMenuButtonFeedback>();
+        if (feedback == null)
+        {
+            feedback = button.gameObject.AddComponent<MainMenuButtonFeedback>();
+        }
+
+        feedback.Initialize(this);
+        buttonFeedback.Add(feedback);
     }
 
     private void SetPanelActive(bool menu, bool settings, bool credits)

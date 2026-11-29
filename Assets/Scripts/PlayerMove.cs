@@ -30,6 +30,8 @@ public class PlayerMove : MonoBehaviour
 
     public event Action OnLandJump;
     public event Action OnDolphinJump;
+    public event Action OnEnteredWater;
+    public event Action OnExitedWater;
 
     public bool IsInWater { get; private set; }
     public bool IsGrounded { get; private set; }
@@ -100,15 +102,20 @@ public class PlayerMove : MonoBehaviour
     {
         if (zone != null && !activeWaterZones.Contains(zone))
         {
+            bool wasInWater = activeWaterZones.Count > 0;
             activeWaterZones.Add(zone);
+            if (!wasInWater)
+            {
+                OnEnteredWater?.Invoke();
+            }
         }
     }
 
     public void ExitWaterZone(WaterZone zone)
     {
-        if (zone != null)
+        if (zone != null && activeWaterZones.Remove(zone) && activeWaterZones.Count == 0)
         {
-            activeWaterZones.Remove(zone);
+            OnExitedWater?.Invoke();
         }
     }
 

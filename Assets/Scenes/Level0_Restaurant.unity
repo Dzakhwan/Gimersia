@@ -19963,21 +19963,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1725668748322352915, guid: e1ce21e1a7ea41041bab02d2d960614d, type: 3}
-      propertyPath: landJumpForce
-      value: 12.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1725668748322352915, guid: e1ce21e1a7ea41041bab02d2d960614d, type: 3}
-      propertyPath: landMoveSpeed
-      value: 3.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1725668748322352915, guid: e1ce21e1a7ea41041bab02d2d960614d, type: 3}
-      propertyPath: dolphinJumpForce
-      value: 12.8
-      objectReference: {fileID: 0}
     - target: {fileID: 5171075264053417629, guid: e1ce21e1a7ea41041bab02d2d960614d, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 7114120035716424528, guid: e1ce21e1a7ea41041bab02d2d960614d, type: 3}
+      propertyPath: splashPitch
+      value: 4.3
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
