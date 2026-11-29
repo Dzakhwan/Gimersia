@@ -105,10 +105,12 @@ public class PlayerHealth : MonoBehaviour
 
         if (playerMove != null)
         {
-            playerMove.ResetMovement();
+            playerMove.TeleportTo(checkpointPosition);
         }
-
-        transform.position = checkpointPosition;
+        else
+        {
+            transform.position = checkpointPosition;
+        }
 
         if (waterMeter != null)
         {

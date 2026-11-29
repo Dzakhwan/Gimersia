@@ -31,11 +31,12 @@ public class GameHUD : MonoBehaviour
     private void Awake()
     {
         Time.timeScale = 1f;
-        inputActions = new InputSystem();
+        EnsureInputActions();
     }
 
     private void OnEnable()
     {
+        EnsureInputActions();
         inputActions.UI.Enable();
         inputActions.UI.Cancel.performed += OnCancelPerformed;
 
@@ -50,8 +51,11 @@ public class GameHUD : MonoBehaviour
 
     private void OnDisable()
     {
-        inputActions.UI.Cancel.performed -= OnCancelPerformed;
-        inputActions.UI.Disable();
+        if (inputActions != null)
+        {
+            inputActions.UI.Cancel.performed -= OnCancelPerformed;
+            inputActions.UI.Disable();
+        }
 
         if (waterMeter != null) waterMeter.OnWaterChanged -= UpdateWaterUI;
         if (playerHealth != null)
@@ -59,6 +63,14 @@ public class GameHUD : MonoBehaviour
             playerHealth.OnLivesChanged -= UpdateLivesUI;
             playerHealth.OnGameOver -= ShowGameOver;
             playerHealth.OnLevelCompleted -= ShowWin;
+        }
+    }
+
+    private void EnsureInputActions()
+    {
+        if (inputActions == null)
+        {
+            inputActions = new InputSystem();
         }
     }
 

@@ -12722,7 +12722,7 @@ GameObject:
   m_Component:
   - component: {fileID: 464897396}
   - component: {fileID: 464897398}
-  - component: {fileID: 464897397}
+  - component: {fileID: 464897399}
   m_Layer: 0
   m_Name: Goal_SewerOutlet
   m_TagString: Untagged
@@ -12747,20 +12747,6 @@ Transform:
   - {fileID: 1654653279}
   m_Father: {fileID: 1987177491}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &464897397
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 464897395}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dcb8274f68fab194caada61fa83af319, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UpstreamZoneTrigger
-  kind: 1
-  activatedTint: {r: 0.35, g: 1, b: 0.65, a: 1}
 --- !u!61 &464897398
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -12807,6 +12793,20 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 14, y: 2}
   m_EdgeRadius: 0
+--- !u!114 &464897399
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 464897395}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4e44686868dae1439965fa5d72c4658, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneEdgeTransition
+  targetScene: Level3_Pantai
+  armDelay: 0.3
 --- !u!1001 &474208671
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -190,7 +190,7 @@ public class SeagullAI : MonoBehaviour
             return false;
         }
 
-        bool withinTerritory = p.x >= patrolMinX - 2.2f && p.x <= patrolMaxX + 2.2f;
+        bool withinTerritory = p.x >= patrolMinX - 0.8f && p.x <= patrolMaxX + 0.8f;
         bool closeHorizontally = Mathf.Abs(p.x - transform.position.x) <= detectRangeX;
         return withinTerritory && closeHorizontally;
     }

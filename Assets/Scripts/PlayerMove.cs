@@ -50,11 +50,12 @@ public class PlayerMove : MonoBehaviour
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         FacingDirection = initialFacingDirection >= 0 ? 1 : -1;
-        playerInput = new InputSystem();
+        EnsurePlayerInput();
     }
 
     private void OnEnable()
     {
+        EnsurePlayerInput();
         playerInput.Player.Enable();
         playerInput.Player.Move.performed += OnMovePerformed;
         playerInput.Player.Move.canceled += OnMoveCanceled;
@@ -63,12 +64,23 @@ public class PlayerMove : MonoBehaviour
 
     private void OnDisable()
     {
-        playerInput.Player.Move.performed -= OnMovePerformed;
-        playerInput.Player.Move.canceled -= OnMoveCanceled;
-        playerInput.Player.Jump.performed -= OnJumpPerformed;
-        playerInput.Player.Disable();
+        if (playerInput != null)
+        {
+            playerInput.Player.Move.performed -= OnMovePerformed;
+            playerInput.Player.Move.canceled -= OnMoveCanceled;
+            playerInput.Player.Jump.performed -= OnJumpPerformed;
+            playerInput.Player.Disable();
+        }
         moveInput = Vector2.zero;
         jumpQueued = false;
+    }
+
+    private void EnsurePlayerInput()
+    {
+        if (playerInput == null)
+        {
+            playerInput = new InputSystem();
+        }
     }
 
     private void OnDestroy()
@@ -112,6 +124,17 @@ public class PlayerMove : MonoBehaviour
         {
             rb.linearVelocity = Vector2.zero;
         }
+    }
+
+    public void TeleportTo(Vector3 position)
+    {
+        ResetMovement();
+        transform.position = position;
+        if (rb != null)
+        {
+            rb.position = position;
+        }
+        Physics2D.SyncTransforms();
     }
 
     private void OnMovePerformed(InputAction.CallbackContext context)

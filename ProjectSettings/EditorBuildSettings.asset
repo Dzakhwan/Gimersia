@@ -21,7 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Trash_1.unity
     guid: 1cdda158ed0aa354b98d632eca81d879
   - enabled: 1
-    path: Assets/Scenes/Level2.unity
+    path: Assets/Scenes/Trash1.unity
     guid: a5df43c784b507449a2f7b7eb747fb51
   - enabled: 1
     path: Assets/Scenes/Level1_PipeMaze.unity
@@ -29,5 +29,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Level2_JalanRaya.unity
     guid: 46768f13471f2fc49b12a09df57fda3e
+  - enabled: 1
+    path: Assets/Scenes/Level3_Pantai.unity
+    guid: 25b96c6330413934eadbe81266881149
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

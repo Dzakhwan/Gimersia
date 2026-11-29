@@ -15,16 +15,17 @@ public class CrabHelper : MonoBehaviour
     [SerializeField] private float patrolHalfWidth = 2.1f;
     [SerializeField] private float walkSpeed = 2.0f;
     [SerializeField] private float interceptSpeed = 5.6f;
-    [SerializeField] private float guardRadius = 2.35f;
-    [SerializeField] private float interceptRadius = 3.1f;
+    [SerializeField] private float guardRadius = 1.65f;
+    [SerializeField] private float interceptRadius = 2.45f;
+    [SerializeField] private float followOffset = 0.95f;
     [SerializeField] private float waterSplashAmount = 25f;
     [SerializeField] private float waterSplashCooldown = 5.0f;
 
     [Header("Visual Feedback")]
     [SerializeField] private SpriteRenderer guardAura;
     [SerializeField] private GameObject pinchBadge;
-    [SerializeField] private Color normalAuraColor = new Color(0.25f, 0.85f, 1f, 0.20f);
-    [SerializeField] private Color activeAuraColor = new Color(0.25f, 1f, 0.55f, 0.42f);
+    [SerializeField] private Color normalAuraColor = new Color(0.25f, 0.85f, 1f, 0.28f);
+    [SerializeField] private Color activeAuraColor = new Color(0.25f, 1f, 0.55f, 0.52f);
 
     private SpriteRenderer spriteRenderer;
     private PlayerMove playerMove;
@@ -141,11 +142,13 @@ public class CrabHelper : MonoBehaviour
         }
         else if (guardingPlayer)
         {
-            float desiredX = Mathf.Clamp(playerMove.transform.position.x, minX, maxX);
+            float side = transform.position.x >= playerMove.transform.position.x ? 1f : -1f;
+            float desiredX = Mathf.Clamp(playerMove.transform.position.x + side * followOffset, minX, maxX);
             pos.x = Mathf.MoveTowards(pos.x, desiredX, walkSpeed * 1.45f * Time.deltaTime);
-            if (Mathf.Abs(desiredX - pos.x) > 0.05f)
+            float faceDir = playerMove.transform.position.x - pos.x;
+            if (Mathf.Abs(faceDir) > 0.05f)
             {
-                spriteRenderer.flipX = desiredX < pos.x;
+                spriteRenderer.flipX = faceDir < 0f;
             }
         }
         else
