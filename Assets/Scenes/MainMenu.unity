@@ -2484,6 +2484,14 @@ MonoBehaviour:
   bubbleColor: {r: 0.65, g: 0.9, b: 1, a: 0.5}
   bubbleArea: {x: 20, y: 11}
   bubbleMaterial: {fileID: 2100000, guid: fd991c597cf3b51459db9208e4a4b200, type: 2}
+  storyImage: {fileID: -2108287193192392123, guid: 50744b06d549cc142ad2004bef057f8b, type: 3}
+  storyZoomDuration: 1.15
+  storyHoldDuration: 0.45
+  storyZoomScale: 1.9
+  storyPanDistance: 1800
+  topLeftStoryFocus: {x: 0.22, y: 0.74}
+  bottomLeftStoryFocus: {x: 0.22, y: 0.24}
+  rightStoryFocus: {x: 0.73, y: 0.5}
 --- !u!114 &1377996666
 MonoBehaviour:
   m_ObjectHideFlags: 0
