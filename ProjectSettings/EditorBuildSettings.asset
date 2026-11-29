@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Prototype.unity
     guid: 71507c5f5dd82484388924ee8ecd8ef6
   - enabled: 1
+    path: Assets/Scenes/Level0_Restaurant.unity
+    guid: 57080e7303b6aa64895250c39c0354ae
+  - enabled: 1
     path: Assets/Scenes/Level1_Taman.unity
     guid: 1cdda158ed0aa354b98d632eca81d879
   - enabled: 1
