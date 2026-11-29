@@ -18,20 +18,28 @@ public class TopdownPlayerController : MonoBehaviour
     [SerializeField] private float surgeDuration = 0.28f;
     [SerializeField] private float surgeCooldown = 1.4f;
 
+    [Header("Sewer / Road Mode")]
+    [SerializeField] private bool useWaterZones;
+    [SerializeField] private float roadMoveSpeed = 4.5f;
+    [SerializeField] private float roadSurgeSpeed = 8.5f;
+
     public event Action<float> OnSurgeChanged;
     public event Action<string, float> OnCurrentChanged;
 
     public Vector2 Velocity => rb != null ? rb.linearVelocity : Vector2.zero;
     public Vector2 MoveInput => moveInput;
     public bool IsSurging => surgeTimer > 0f;
+    public bool IsInWater => !useWaterZones || activeWaterZones.Count > 0;
     public float CurrentMultiplier { get; private set; } = 1f;
     public float SwimEffort { get; private set; }
     public float SurgeReadyRatio => 1f - Mathf.Clamp01(surgeCooldownTimer / Mathf.Max(0.01f, surgeCooldown));
 
     private readonly List<UpstreamCurrentZone> activeZones = new List<UpstreamCurrentZone>();
+    private readonly List<SewerWaterZone> activeWaterZones = new List<SewerWaterZone>();
     private InputSystem playerInput;
     private Rigidbody2D rb;
     private Vector2 moveInput;
+    private Vector2 lastNonZeroDirection = Vector2.up;
     private float surgeTimer;
     private float surgeCooldownTimer;
     private float stunTimer;
@@ -106,19 +114,33 @@ public class TopdownPlayerController : MonoBehaviour
             return;
         }
 
-        float verticalSwim = moveInput.y >= 0f
-            ? moveInput.y * upstreamSwimSpeed
-            : moveInput.y * downstreamSwimSpeed;
-
-        if (IsSurging)
+        Vector2 desiredVelocity;
+        if (!IsInWater)
         {
-            verticalSwim += surgeSpeedBonus;
+            Vector2 dir = moveInput.sqrMagnitude > 0.01f ? moveInput.normalized : Vector2.zero;
+            float speed = IsSurging ? roadSurgeSpeed : roadMoveSpeed;
+            if (IsSurging && dir.sqrMagnitude < 0.01f)
+            {
+                dir = lastNonZeroDirection;
+            }
+            desiredVelocity = dir * speed;
+        }
+        else
+        {
+            float verticalSwim = moveInput.y >= 0f
+                ? moveInput.y * upstreamSwimSpeed
+                : moveInput.y * downstreamSwimSpeed;
+
+            if (IsSurging)
+            {
+                verticalSwim += surgeSpeedBonus;
+            }
+
+            Vector2 swimVelocity = new Vector2(moveInput.x * strafeSpeed, verticalSwim);
+            desiredVelocity = streamFlow + swimVelocity;
         }
 
-        Vector2 swimVelocity = new Vector2(moveInput.x * strafeSpeed, verticalSwim);
-        Vector2 desiredVelocity = streamFlow + swimVelocity;
         rb.linearVelocity = Vector2.MoveTowards(rb.linearVelocity, desiredVelocity, velocityAcceleration * Time.fixedDeltaTime);
-
         SwimEffort = ComputeSwimEffort();
     }
 
@@ -134,6 +156,23 @@ public class TopdownPlayerController : MonoBehaviour
     public void ExitCurrentZone(UpstreamCurrentZone zone)
     {
         if (zone != null && activeZones.Remove(zone))
+        {
+            RefreshCurrentZoneState();
+        }
+    }
+
+    public void EnterWaterZone(SewerWaterZone zone)
+    {
+        if (zone != null && !activeWaterZones.Contains(zone))
+        {
+            activeWaterZones.Add(zone);
+            RefreshCurrentZoneState();
+        }
+    }
+
+    public void ExitWaterZone(SewerWaterZone zone)
+    {
+        if (zone != null && activeWaterZones.Remove(zone))
         {
             RefreshCurrentZoneState();
         }
@@ -156,6 +195,7 @@ public class TopdownPlayerController : MonoBehaviour
         surgeCooldownTimer = 0f;
         stunTimer = 0f;
         activeZones.Clear();
+        activeWaterZones.Clear();
         RefreshCurrentZoneState();
 
         transform.position = spawnPosition;
@@ -171,6 +211,10 @@ public class TopdownPlayerController : MonoBehaviour
     private void OnMovePerformed(InputAction.CallbackContext context)
     {
         moveInput = Vector2.ClampMagnitude(context.ReadValue<Vector2>(), 1f);
+        if (moveInput.sqrMagnitude > 0.01f)
+        {
+            lastNonZeroDirection = moveInput.normalized;
+        }
     }
 
     private void OnMoveCanceled(InputAction.CallbackContext context)
@@ -192,27 +236,49 @@ public class TopdownPlayerController : MonoBehaviour
 
     private Vector2 ResolveStreamFlow()
     {
-        UpstreamCurrentZone dominantZone = GetDominantZone();
-        if (dominantZone == null)
+        if (!IsInWater)
         {
-            return Vector2.down * baseStreamSpeed;
+            return Vector2.zero;
         }
 
-        return dominantZone.FlowDirection.normalized * (baseStreamSpeed * dominantZone.CurrentMultiplier);
+        UpstreamCurrentZone dominantZone = GetDominantZone();
+        if (dominantZone != null)
+        {
+            return dominantZone.FlowDirection.normalized * (baseStreamSpeed * dominantZone.CurrentMultiplier);
+        }
+
+        SewerWaterZone waterZone = GetActiveWaterZone();
+        float waterMult = waterZone != null ? waterZone.CurrentMultiplier : 1f;
+        return Vector2.down * (baseStreamSpeed * waterMult);
     }
 
     private void RefreshCurrentZoneState()
     {
-        UpstreamCurrentZone dominantZone = GetDominantZone();
-        if (dominantZone == null)
+        if (!IsInWater)
         {
-            CurrentMultiplier = 1f;
-            OnCurrentChanged?.Invoke("Normal", CurrentMultiplier);
+            CurrentMultiplier = 0f;
+            OnCurrentChanged?.Invoke("On Road (Dry!)", 0f);
             return;
         }
 
-        CurrentMultiplier = dominantZone.CurrentMultiplier;
-        OnCurrentChanged?.Invoke(dominantZone.ZoneLabel, CurrentMultiplier);
+        UpstreamCurrentZone dominantZone = GetDominantZone();
+        if (dominantZone != null)
+        {
+            CurrentMultiplier = dominantZone.CurrentMultiplier;
+            OnCurrentChanged?.Invoke(dominantZone.ZoneLabel, CurrentMultiplier);
+            return;
+        }
+
+        SewerWaterZone waterZone = GetActiveWaterZone();
+        if (waterZone != null)
+        {
+            CurrentMultiplier = waterZone.CurrentMultiplier;
+            OnCurrentChanged?.Invoke(waterZone.ZoneLabel, CurrentMultiplier);
+            return;
+        }
+
+        CurrentMultiplier = 1f;
+        OnCurrentChanged?.Invoke("Normal", CurrentMultiplier);
     }
 
     private UpstreamCurrentZone GetDominantZone()
@@ -226,6 +292,19 @@ public class TopdownPlayerController : MonoBehaviour
         }
 
         return activeZones.Count > 0 ? activeZones[activeZones.Count - 1] : null;
+    }
+
+    private SewerWaterZone GetActiveWaterZone()
+    {
+        for (int i = activeWaterZones.Count - 1; i >= 0; i--)
+        {
+            if (activeWaterZones[i] == null)
+            {
+                activeWaterZones.RemoveAt(i);
+            }
+        }
+
+        return activeWaterZones.Count > 0 ? activeWaterZones[activeWaterZones.Count - 1] : null;
     }
 
     private float ComputeSwimEffort()

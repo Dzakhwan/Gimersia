@@ -66,6 +66,16 @@ public class WaterMeter : MonoBehaviour
         OnWaterChanged?.Invoke(NormalizedWater);
     }
 
+    public void AddWater(float amount)
+    {
+        if (!isActive || amount <= 0f)
+        {
+            return;
+        }
+
+        ModifyWater(amount);
+    }
+
     public void SetActive(bool active)
     {
         isActive = active;

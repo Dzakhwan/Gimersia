@@ -75,7 +75,7 @@ public class TopdownVisualController : MonoBehaviour
 
     private float ResolveTargetAngle()
     {
-        if (alwaysFaceUpstream)
+        if (alwaysFaceUpstream && player.IsInWater)
         {
             float steerX = Mathf.Abs(player.MoveInput.x) > 0.01f
                 ? player.MoveInput.x
@@ -83,13 +83,13 @@ public class TopdownVisualController : MonoBehaviour
             return -steerX * maxSteerTiltAngle;
         }
 
-        Vector2 velocity = player.Velocity;
-        if (velocity.sqrMagnitude < 0.02f)
+        Vector2 dir = player.MoveInput.sqrMagnitude > 0.01f ? player.MoveInput : player.Velocity;
+        if (dir.sqrMagnitude < 0.02f)
         {
             return currentZAngle;
         }
 
-        return Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg - 90f;
+        return Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
     }
 
     private void UpdateWakeParticles()
@@ -100,6 +100,12 @@ public class TopdownVisualController : MonoBehaviour
         }
 
         ParticleSystem.EmissionModule emission = wakeParticles.emission;
+        if (!player.IsInWater)
+        {
+            emission.rateOverTimeMultiplier = 0f;
+            return;
+        }
+
         if (player.IsSurging)
         {
             emission.rateOverTimeMultiplier = surgeWakeRate;

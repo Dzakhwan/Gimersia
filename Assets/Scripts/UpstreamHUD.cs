@@ -9,10 +9,12 @@ public class UpstreamHUD : MonoBehaviour
     [Header("References")]
     [SerializeField] private UpstreamHealth playerHealth;
     [SerializeField] private TopdownPlayerController playerController;
+    [SerializeField] private SewerWaterMeter sewerWaterMeter;
 
     [Header("HUD Elements")]
     [SerializeField] private Image progressFillImage;
     [SerializeField] private Image surgeFillImage;
+    [SerializeField] private Image waterFillImage;
     [SerializeField] private TextMeshProUGUI livesText;
     [SerializeField] private TextMeshProUGUI progressText;
     [SerializeField] private TextMeshProUGUI currentStatusText;
@@ -51,6 +53,11 @@ public class UpstreamHUD : MonoBehaviour
             playerController.OnSurgeChanged += UpdateSurgeUI;
             playerController.OnCurrentChanged += UpdateCurrentUI;
         }
+
+        if (sewerWaterMeter != null)
+        {
+            sewerWaterMeter.OnWaterChanged += UpdateWaterUI;
+        }
     }
 
     private void OnDisable()
@@ -70,6 +77,11 @@ public class UpstreamHUD : MonoBehaviour
         {
             playerController.OnSurgeChanged -= UpdateSurgeUI;
             playerController.OnCurrentChanged -= UpdateCurrentUI;
+        }
+
+        if (sewerWaterMeter != null)
+        {
+            sewerWaterMeter.OnWaterChanged -= UpdateWaterUI;
         }
     }
 
@@ -151,10 +163,28 @@ public class UpstreamHUD : MonoBehaviour
         }
     }
 
+    private void UpdateWaterUI(float normalized)
+    {
+        if (waterFillImage != null)
+        {
+            waterFillImage.fillAmount = normalized;
+            waterFillImage.color = normalized <= 0.3f
+                ? Color.Lerp(new Color(1f, 0.3f, 0.2f, 1f), new Color(0.15f, 0.72f, 1f, 1f), normalized / 0.3f)
+                : new Color(0.15f, 0.72f, 1f, 1f);
+        }
+    }
+
     private void UpdateCurrentUI(string label, float multiplier)
     {
         if (currentStatusText == null)
         {
+            return;
+        }
+
+        if (multiplier <= 0.05f)
+        {
+            currentStatusText.text = label;
+            currentStatusText.color = new Color(1f, 0.78f, 0.25f, 1f);
             return;
         }
 

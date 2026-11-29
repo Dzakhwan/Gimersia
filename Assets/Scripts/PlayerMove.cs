@@ -25,6 +25,9 @@ public class PlayerMove : MonoBehaviour
     [SerializeField] private Vector2 groundCheckOffset = new Vector2(0f, -0.15f);
     [SerializeField] private Vector2 groundCheckSize = new Vector2(0.36f, 0.08f);
 
+    [Header("Facing")]
+    [SerializeField] private int initialFacingDirection = 1;
+
     public event Action OnLandJump;
     public event Action OnDolphinJump;
 
@@ -46,6 +49,7 @@ public class PlayerMove : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         rb.freezeRotation = true;
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        FacingDirection = initialFacingDirection >= 0 ? 1 : -1;
         playerInput = new InputSystem();
     }
 

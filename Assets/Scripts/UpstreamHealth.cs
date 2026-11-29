@@ -12,6 +12,7 @@ public class UpstreamHealth : MonoBehaviour
 
     public event Action<int, int> OnLivesChanged;
     public event Action<float> OnProgressChanged;
+    public event Action OnRespawned;
     public event Action OnGameOver;
     public event Action OnLevelCompleted;
 
@@ -86,6 +87,7 @@ public class UpstreamHealth : MonoBehaviour
         if (forceRespawn)
         {
             playerController?.ResetController(checkpointPosition);
+            OnRespawned?.Invoke();
             return;
         }
 
